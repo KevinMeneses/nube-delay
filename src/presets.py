@@ -6,9 +6,11 @@ ESTEREO, PINGPONG, MONO = range(3)
 # figuras del slider 2 (0 = tiempo en ms)
 N1_32, N1_16T, N1_16, N1_8T, N1_16D, N1_8, N1_4T, N1_8D, N1_4, N1_2T, N1_4D, N1_2, N1_2D, N1_1 = range(1, 15)
 INSERTO, ENVIO, PARALELO = range(3)
+TONO_OFF, OCT_UP, QUINTA_UP, CUARTA_UP, CUARTA_DN, QUINTA_DN, OCT_DN = range(7)
 ALIAS = dict(ms=1, nota=2, desfase=3, fb=4, mix=5, ruteo=6, estilo=7, lc=8, hc=9, sat=10, mod=11, modhz=12, dif=13,
-             width=14, duck=15, duckthr=16, duckrel=17, freeze=18, uso=19, out=20)
-DEF = {1: 375, 2: 9, 3: 0, 4: 35, 5: 25, 6: 0, 7: 0, 8: 120, 9: 8000, 10: 0, 11: 0, 12: 0.6, 13: 0, 14: 100, 15: 0, 16: -30, 17: 250, 18: 0, 19: 0, 20: 0}
+             width=14, duck=15, duckthr=16, duckrel=17, freeze=18, uso=19, out=20,
+             rev=22, tono=23, tonocant=24, center=25, notar=26)
+DEF = {1: 375, 2: 9, 3: 0, 4: 35, 5: 25, 6: 0, 7: 0, 8: 120, 9: 8000, 10: 0, 11: 0, 12: 0.6, 13: 0, 14: 100, 15: 0, 16: -30, 17: 250, 18: 0, 19: 0, 20: 0, 22: 0, 23: 0, 24: 50, 25: 100, 26: 0}
 
 def P(name, **kw):
     return (name, {ALIAS[k]: v for k, v in kw.items()})

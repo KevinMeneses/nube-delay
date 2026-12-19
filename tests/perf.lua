@@ -3,6 +3,7 @@ local OUT = debug.getinfo(1, "S").source:match("^@(.*)/[^/]*$") .. "/out"
 local AUDIO = os.getenv("HOME") .. "/Music/ClaudeBeats/Mezcla/nube_baja_mezcla_premaster_X20.wav"
 os.execute('mkdir -p "' .. OUT .. '"')
 local f = io.open(OUT .. "/perf.txt", "w")
+local h = io.open(OUT .. "/fx.txt"); local FX = h and h:read("l") or "JS:Nube Delay/nube_delay.jsfx"; if h then h:close() end
 reaper.Main_OnCommand(40859, 0)
 reaper.InsertTrackAtIndex(0, false); local tr = reaper.GetTrack(0, 0)
 local item = reaper.AddMediaItemToTrack(tr); local take = reaper.AddTakeToMediaItem(item)
@@ -11,8 +12,9 @@ reaper.SetMediaItemInfo_Value(item, "D_LENGTH", 60)
 local function render(name, nfx)
   while reaper.TrackFX_GetCount(tr) > 0 do reaper.TrackFX_Delete(tr, 0) end
   for k = 1, nfx do
-    local fx = reaper.TrackFX_AddByName(tr, "JS:Nube Delay/nube_delay.jsfx", false, -1)
+    local fx = reaper.TrackFX_AddByName(tr, FX, false, -1)
     for p, v in pairs({[5] = 1, [6] = 1, [9] = 50, [10] = 50, [12] = 100, [14] = 12}) do reaper.TrackFX_SetParam(tr, fx, p, v) end
+    if os.getenv("NUBE_TODO12") ~= "0" then for p, v in pairs({[21] = 1, [22] = 1, [23] = 100, [24] = 50}) do reaper.TrackFX_SetParam(tr, fx, p, v) end end
   end
   os.remove(OUT .. "/" .. name .. ".wav")
   reaper.GetSetProjectInfo(0, "RENDER_SETTINGS", 0, true); reaper.GetSetProjectInfo(0, "RENDER_BOUNDSFLAG", 1, true)

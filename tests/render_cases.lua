@@ -50,6 +50,12 @@ local CASES = {
   {"det_b",     "s1k_m6.wav",   with(B, {[7] = 1, [11] = 60, [12] = 0.7})},
   {"lofi_a",    "s1k_m6.wav",   with(B, {[7] = 3})},
   {"lofi_b",    "s1k_m6.wav",   with(B, {[7] = 3})},
+  -- 1.2: reverso, tono en el lazo, centro y tiempo R a tempo
+  {"golpe",     "golpe.wav",    with(B, {[4] = 0})},
+  {"reverso",   "golpe.wav",    with(B, {[4] = 0, [22] = 1})},
+  {"tono12",    "burst1k.wav",  with(B, {[1] = 300, [4] = 50, [23] = 1, [24] = 100})},
+  {"centro0",   "impulseL.wav", with(B, {[6] = 1, [25] = 0})},
+  {"notar",     "impulse.wav",  with(B, {[2] = 9, [26] = 8})},
 }
 for st = 0, 4 do CASES[#CASES + 1] = {"style" .. st, "impulse.wav", with(B, {[7] = st})} end
 for p = 1, NPRESETS do CASES[#CASES + 1] = {"preset" .. p, "voz.wav", {[PRESET] = p}} end

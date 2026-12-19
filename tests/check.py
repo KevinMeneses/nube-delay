@@ -105,6 +105,25 @@ scalar("paralelo 50: la seca queda entera (dB vs mezcla 0)", db(pa[i0] / m0[i0])
 scalar("paralelo 50: el eco igual que en inserto 50 (dB)", echo(pa, 250)[1] - echo(m5, 250)[1], 0, 0.05)
 scalar("cinta con modulación: dos renders idénticos (dB de diferencia)", db(np.abs(load("det_a") - load("det_b")).max()), -300, 160)
 scalar("lo-fi: dos renders idénticos (dB de diferencia)", db(np.abs(load("lofi_a") - load("lofi_b")).max()), -300, 160)
+# reverso: el eco del golpe (ataque seco, cola que decae) tiene que crecer despacio y cortarse (envolvente al revés).
+# Medida: tiempo de subida del eco principal, desde 30 dB bajo su máximo hasta el máximo
+def subida(x):
+    e = np.convolve(np.abs(x[:, 0]), np.ones(240) / 240, "same"); i = int(e.argmax()); u = e[i] * 10 ** (-30 / 20)
+    k = i
+    while k > 0 and e[k] > u: k -= 1
+    return (i - k) / SR * 1000
+inrange("sin reverso: el eco sube de golpe (ms)", subida(load("golpe")), 0, 15)
+inrange("reverso: el eco crece despacio (ms)", subida(load("reverso")), 60, 300)
+def tono(x, t0, t1):
+    seg = x[int(t0 * SR):int(t1 * SR), 0] * np.hanning(int((t1 - t0) * SR)); X = np.abs(np.fft.rfft(seg, 1 << 16))
+    return np.argmax(X) * SR / (1 << 16)
+x = load("tono12")
+inrange("tono +12: el primer eco sale igual (Hz)", tono(x, 0.42, 0.48), 980, 1020)
+inrange("tono +12: el segundo eco una octava arriba (Hz)", tono(x, 0.72, 0.78), 1960, 2040)
+x = load("centro0"); inrange("centro 0 %: en mono los ecos desaparecen (dB vs L)", db(np.sqrt(np.mean(x.sum(1) ** 2)) / np.sqrt(np.mean(x[:, 0] ** 2))), -400, -60)
+x = load("notar")
+scalar("R a tempo: L a 1/4 = 500 ms", echo(x[:, 0], 500)[0], 24000, 0)
+scalar("R a tempo: R a 1/8. = 375 ms", echo(x[:, 1], 375)[0], 18000, 0)
 v = load("voz_seca")
 N = int(open(D / "npresets.txt").read()) if (D / "npresets.txt").exists() else 23
 for p in range(1, N + 1):
