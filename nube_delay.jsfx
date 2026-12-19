@@ -1,4 +1,5 @@
 desc:Nube Delay - delay (5 estilos, a tempo, ping-pong, filtros, saturacion, modulacion, ducking, freeze)
+// ARCHIVO GENERADO por tools/build.py desde src/nube_delay.template.jsfx: editar la plantilla.
 //tags: delay echo tape analog bbd ping-pong tempo ducking freeze lofi
 //author: Kev Meneses + Claude (Claude Code)
 //license: GPL-3.0-or-later
@@ -22,9 +23,9 @@ slider15:0<0,24,0.1>-Ducking (dB)
 slider16:-30<-60,0,0.1>-Ducking umbral (dB)
 slider17:250<50,2000,1:log=300>-Ducking recuperacion (ms)
 slider18:0<0,1,1{Apagado,Encendido}>-Freeze
-slider19:0<0,1,1{Inserto,Envio (100% humedo)}>-Uso
+slider19:0<0,2,1{Inserto,Envio (100% humedo),Paralelo (seca intacta)}>-Uso
 slider20:0<-24,12,0.1>-Salida (dB)
-slider21:0<0,23,1{-,Voz - negra con ducking (cinta),Voz rap - 1/8 con puntillo ping-pong,Voz - retorno negra (envio),Slapback (rap 90s),Dub / dancehall (feedback alto),Cinta vieja,Analogico oscuro (BBD),Lo-fi / telefono,Ambient difuso (pads),Doble ancho (Haas),Voz trap - 1/4 ping-pong con ducking,Voz drill - 1/8 tresillo,Eco de final de frase (1/2 envio),Throw de voz lejano (1/4. envio),Doblador corto (chorus de voz),Guitarra / pluck - 1/8. ancho,Rhodes / keys - cinta suave,Snare - eco 1/16 (trap),Hi-hat - 1/32 brillo,Pad - nube difusa (envio),Textura casi infinita (envio),Radio en la pared (lo-fi 1/4),Por defecto}>-Cargar preset
+slider21:0<0,23,1{-,Voz - negra con ducking (cinta),Voz rap - 1/8 con puntillo ping-pong,Voz trap - 1/4 ping-pong con ducking,Voz drill - 1/8 tresillo,Voz - retorno negra (envio),Eco de final de frase (1/2 envio),Throw de voz lejano (1/4. envio),Slapback (rap 90s),Doblador corto (chorus de voz),Guitarra / pluck - 1/8. ancho,Rhodes / keys - cinta suave,Snare - eco 1/16 (trap),Hi-hat - 1/32 brillo,Dub / dancehall (feedback alto),Cinta vieja,Analogico oscuro (BBD),Lo-fi / telefono,Radio en la pared (lo-fi 1/4),Doble ancho (Haas),Ambient difuso (pads),Pad - nube difusa (envio),Textura casi infinita (envio),Por defecto}>-Cargar preset
 
 in_pin:Entrada L
 in_pin:Entrada R
@@ -122,15 +123,15 @@ function st_sat(s) ( s == 1 ? 0.25 : s == 2 ? 0.2 : s == 3 ? 0.15 : 0 );
 function st_dif(s) ( s == 4 ? 0.65 : 0 );
 function st_glide(s) ( s == 1 || s == 2 ? 0.25 : 0.06 );
 
-function update_params() local(dms, dr, e)
+function update_params() local(dms, drm, e)
 (
   sync = slider2;
   dms = sync ? note_beats(sync) * 60000 / max(tempo, 20) : slider1;
   dms = clamp(dms, 1, 4000);
   del_ms = dms;
-  dr = clamp(dms * (1 + slider3 / 100), 1, 4000);
-  delR_ms = dr;
-  dLt = max(dms * 0.001 * srate, 3); dRt = max(dr * 0.001 * srate, 3);
+  drm = clamp(dms * (1 + slider3 / 100), 1, 4000);
+  delR_ms = drm;
+  dLt = max(dms * 0.001 * srate, 3); dRt = max(drm * 0.001 * srate, 3);
   fb = slider4 / 100;
   mixv = slider5 / 100;
   routing = slider6; style = slider7;
@@ -154,9 +155,10 @@ function update_params() local(dms, dr, e)
   dkatk = exp(-1 / (0.005 * srate)); dkrel = exp(-1 / (slider17 * 0.001 * srate));
   pkr = exp(-1 / (0.03 * srate));
   frz = slider18;
-  sendmode = slider19;
-  dg_t = sendmode ? 0 : cos(mixv * $pi * 0.5);
-  wg_t = sendmode ? 1 : sin(mixv * $pi * 0.5);
+  // Inserto: fundido seca/eco. Envio: solo eco. Paralelo: la seca queda entera y la Mezcla solo sube el eco
+  sendmode = slider19 == 1;
+  dg_t = slider19 == 1 ? 0 : slider19 == 2 ? 1 : cos(mixv * $pi * 0.5);
+  wg_t = slider19 == 1 ? 1 : sin(mixv * $pi * 0.5);
   og_t = db2a(slider20);
   glide = 1 - exp(-1 / (st_glide(style) * srate));
   sm = 1 - exp(-1 / (0.02 * srate));
@@ -196,65 +198,17 @@ update_params();
 dL = dLt; dR = dRt; a_dg = dg_t; a_wg = wg_t; a_og = og_t; a_fz = 1;
 mph = 0; fph = 0;
 
-// ---------------------------------------------------------------- presets
+// ---------------------------------------------------------------- presets (generados desde src/presets.py)
 NPRESETS = 23;
 function preset_name(n)
 (
-  n == 1 ? "Voz - negra con ducking (cinta)" :
-  n == 2 ? "Voz rap - 1/8 con puntillo ping-pong" :
-  n == 3 ? "Voz - retorno negra (envio)" :
-  n == 4 ? "Slapback (rap 90s)" :
-  n == 5 ? "Dub / dancehall (feedback alto)" :
-  n == 6 ? "Cinta vieja" :
-  n == 7 ? "Analogico oscuro (BBD)" :
-  n == 8 ? "Lo-fi / telefono" :
-  n == 9 ? "Ambient difuso (pads)" :
-  n == 10 ? "Doble ancho (Haas)" :
-  n == 11 ? "Voz trap - 1/4 ping-pong con ducking" :
-  n == 12 ? "Voz drill - 1/8 tresillo" :
-  n == 13 ? "Eco de final de frase (1/2 envio)" :
-  n == 14 ? "Throw de voz lejano (1/4. envio)" :
-  n == 15 ? "Doblador corto (chorus de voz)" :
-  n == 16 ? "Guitarra / pluck - 1/8. ancho" :
-  n == 17 ? "Rhodes / keys - cinta suave" :
-  n == 18 ? "Snare - eco 1/16 (trap)" :
-  n == 19 ? "Hi-hat - 1/32 brillo" :
-  n == 20 ? "Pad - nube difusa (envio)" :
-  n == 21 ? "Textura casi infinita (envio)" :
-  n == 22 ? "Radio en la pared (lo-fi 1/4)" :
-  n == 23 ? "Por defecto" : "";
+  n < 1 || n > 23 ? "" : n <= 12 ? n <= 6 ? n <= 3 ? n <= 2 ? n <= 1 ? "Voz - negra con ducking (cinta)" : "Voz rap - 1/8 con puntillo ping-pong" : "Voz trap - 1/4 ping-pong con ducking" : n <= 5 ? n <= 4 ? "Voz drill - 1/8 tresillo" : "Voz - retorno negra (envio)" : "Eco de final de frase (1/2 envio)" : n <= 9 ? n <= 8 ? n <= 7 ? "Throw de voz lejano (1/4. envio)" : "Slapback (rap 90s)" : "Doblador corto (chorus de voz)" : n <= 11 ? n <= 10 ? "Guitarra / pluck - 1/8. ancho" : "Rhodes / keys - cinta suave" : "Snare - eco 1/16 (trap)" : n <= 18 ? n <= 15 ? n <= 14 ? n <= 13 ? "Hi-hat - 1/32 brillo" : "Dub / dancehall (feedback alto)" : "Cinta vieja" : n <= 17 ? n <= 16 ? "Analogico oscuro (BBD)" : "Lo-fi / telefono" : "Radio en la pared (lo-fi 1/4)" : n <= 21 ? n <= 20 ? n <= 19 ? "Doble ancho (Haas)" : "Ambient difuso (pads)" : "Pad - nube difusa (envio)" : n <= 22 ? "Textura casi infinita (envio)" : "Por defecto";
 );
-// pr(estilo, ruteo, tempo (0 = ms), ms, feedback, mezcla, corte grave, corte agudo)
-function pr(st, ru, nt, ms, f, mx, lo, hi)
-( sset(7, st); sset(6, ru); sset(2, nt); sset(1, ms); sset(4, f); sset(5, mx); sset(8, lo); sset(9, hi); );
 function load_preset(n)
 (
-  pr(0, 0, 9, 375, 35, 25, 120, 8000);
-  sset(3, 0); sset(10, 0); sset(11, 0); sset(12, 0.6); sset(13, 0); sset(14, 100);
-  sset(15, 0); sset(16, -30); sset(17, 250); sset(18, 0); sset(19, 0); sset(20, 0);
-  n == 1 ? ( pr(1, 0, 9, 375, 25, 18, 250, 6000); sset(15, 8); ) :
-  n == 2 ? ( pr(0, 1, 8, 375, 30, 16, 300, 5000); sset(15, 10); ) :
-  n == 3 ? ( pr(1, 0, 9, 375, 30, 100, 300, 5000); sset(19, 1); sset(15, 6); ) :
-  n == 4 ? ( pr(1, 2, 0, 110, 0, 22, 150, 5000); ) :
-  n == 5 ? ( pr(1, 1, 8, 375, 70, 30, 300, 2500); sset(10, 40); sset(11, 20); ) :
-  n == 6 ? ( pr(1, 0, 6, 375, 45, 25, 120, 4500); sset(10, 30); sset(11, 50); sset(12, 0.4); ) :
-  n == 7 ? ( pr(2, 0, 9, 375, 50, 25, 100, 3000); sset(11, 30); ) :
-  n == 8 ? ( pr(3, 0, 6, 375, 35, 25, 20, 20000); ) :
-  n == 9 ? ( pr(4, 0, 11, 375, 65, 35, 150, 6000); sset(11, 30); sset(14, 150); ) :
-  n == 10 ? ( pr(0, 0, 0, 12, 0, 30, 20, 20000); sset(3, 50); sset(14, 200); );
-  n == 11 ? ( pr(0, 1, 9, 375, 35, 20, 250, 6000); sset(15, 10); );
-  n == 12 ? ( pr(0, 1, 4, 375, 30, 15, 300, 5000); sset(15, 8); );
-  n == 13 ? ( pr(1, 0, 12, 375, 45, 100, 300, 4500); sset(19, 1); sset(15, 12); );
-  n == 14 ? ( pr(2, 1, 11, 375, 55, 100, 400, 3500); sset(19, 1); sset(10, 20); );
-  n == 15 ? ( pr(2, 0, 0, 25, 0, 25, 150, 8000); sset(3, 30); sset(11, 40); sset(12, 0.8); );
-  n == 16 ? ( pr(0, 1, 8, 375, 40, 25, 200, 7000); sset(14, 150); );
-  n == 17 ? ( pr(1, 0, 9, 375, 30, 18, 150, 5000); sset(10, 15); sset(11, 25); sset(12, 0.5); );
-  n == 18 ? ( pr(0, 0, 3, 375, 20, 15, 400, 8000); );
-  n == 19 ? ( pr(0, 1, 1, 375, 40, 12, 1000, 12000); );
-  n == 20 ? ( pr(4, 0, 11, 375, 75, 100, 200, 5000); sset(19, 1); sset(13, 80); sset(11, 30); sset(14, 180); );
-  n == 21 ? ( pr(4, 0, 9, 375, 90, 100, 150, 5000); sset(19, 1); sset(13, 60); sset(11, 20); sset(20, -4); );
-  n == 22 ? ( pr(3, 0, 9, 375, 40, 30, 500, 3000); sset(10, 40); );
-  upd = 1;
+  sset(1, 375); sset(2, 9); sset(3, 0); sset(4, 35); sset(5, 25); sset(6, 0); sset(7, 0); sset(8, 120); sset(9, 8000); sset(10, 0); sset(11, 0); sset(12, 0.6); sset(13, 0); sset(14, 100); sset(15, 0); sset(16, -30); sset(17, 250); sset(18, 0); sset(19, 0); sset(20, 0);
+  (n >= 1 && n <= 23) ? ( n <= 12 ? n <= 6 ? n <= 3 ? n <= 2 ? n <= 1 ? ( sset(4, 25); sset(5, 18); sset(7, 1); sset(8, 250); sset(9, 6000); sset(15, 8); ) : ( sset(2, 8); sset(4, 30); sset(5, 16); sset(6, 1); sset(8, 300); sset(9, 5000); sset(15, 10); ) : ( sset(5, 20); sset(6, 1); sset(8, 250); sset(9, 6000); sset(15, 10); ) : n <= 5 ? n <= 4 ? ( sset(2, 4); sset(4, 30); sset(5, 15); sset(6, 1); sset(8, 300); sset(9, 5000); sset(15, 8); ) : ( sset(4, 30); sset(5, 100); sset(7, 1); sset(8, 300); sset(9, 5000); sset(15, 6); sset(19, 1); ) : ( sset(2, 12); sset(4, 45); sset(5, 100); sset(7, 1); sset(8, 300); sset(9, 4500); sset(15, 12); sset(19, 1); ) : n <= 9 ? n <= 8 ? n <= 7 ? ( sset(2, 11); sset(4, 55); sset(5, 100); sset(6, 1); sset(7, 2); sset(8, 400); sset(9, 3500); sset(10, 20); sset(19, 1); ) : ( sset(1, 110); sset(2, 0); sset(4, 0); sset(5, 22); sset(6, 2); sset(7, 1); sset(8, 150); sset(9, 5000); ) : ( sset(1, 25); sset(2, 0); sset(3, 30); sset(4, 0); sset(7, 2); sset(8, 150); sset(11, 40); sset(12, 0.8); ) : n <= 11 ? n <= 10 ? ( sset(2, 8); sset(4, 40); sset(6, 1); sset(8, 200); sset(9, 7000); sset(14, 150); ) : ( sset(4, 30); sset(5, 18); sset(7, 1); sset(8, 150); sset(9, 5000); sset(10, 15); sset(11, 25); sset(12, 0.5); ) : ( sset(2, 3); sset(4, 20); sset(5, 15); sset(8, 400); ) : n <= 18 ? n <= 15 ? n <= 14 ? n <= 13 ? ( sset(2, 1); sset(4, 40); sset(5, 12); sset(6, 1); sset(8, 1000); sset(9, 12000); ) : ( sset(2, 8); sset(4, 70); sset(5, 30); sset(6, 1); sset(7, 1); sset(8, 300); sset(9, 2500); sset(10, 40); sset(11, 20); ) : ( sset(2, 6); sset(4, 45); sset(7, 1); sset(9, 4500); sset(10, 30); sset(11, 50); sset(12, 0.4); ) : n <= 17 ? n <= 16 ? ( sset(4, 50); sset(7, 2); sset(8, 100); sset(9, 3000); sset(11, 30); ) : ( sset(2, 6); sset(7, 3); sset(8, 20); sset(9, 20000); ) : ( sset(4, 40); sset(5, 30); sset(7, 3); sset(8, 500); sset(9, 3000); sset(10, 40); ) : n <= 21 ? n <= 20 ? n <= 19 ? ( sset(1, 12); sset(2, 0); sset(3, 50); sset(4, 0); sset(5, 30); sset(8, 20); sset(9, 20000); sset(14, 200); ) : ( sset(2, 11); sset(4, 65); sset(5, 35); sset(7, 4); sset(8, 150); sset(9, 6000); sset(11, 30); sset(14, 150); ) : ( sset(2, 11); sset(4, 75); sset(5, 100); sset(7, 4); sset(8, 200); sset(9, 5000); sset(11, 30); sset(13, 80); sset(14, 180); sset(19, 1); ) : n <= 22 ? ( sset(4, 90); sset(5, 100); sset(7, 4); sset(8, 150); sset(9, 5000); sset(11, 20); sset(13, 60); sset(19, 1); sset(20, -4); ) : 0; );
+  CUR_PRESET = n; upd = 1;
 );
 
 @slider
@@ -264,7 +218,9 @@ update_params();
 @block
 (upd || (sync && tempo != last_tempo)) ? ( upd = 0; update_params(); );
 // detenido (o al empezar a sonar) el tiempo y las ganancias saltan directo; sonando se deslizan (como una cinta)
-_ps = play_state & 5; (!_ps || !last_ps) ? ( dL = dLt; dR = dRt; a_dg = dg_t; a_wg = wg_t; a_og = og_t; a_fz = frz ? 0 : 1; ); last_ps = _ps;
+// 1.2: la modulacion (wow y flutter) y el submuestreo del lo-fi vuelven a su fase inicial: dos renders del mismo proyecto salen iguales
+_ps = play_state & 5; (!_ps || !last_ps) ? ( dL = dLt; dR = dRt; a_dg = dg_t; a_wg = wg_t; a_og = og_t; a_fz = frz ? 0 : 1; mph = 0; fph = 0;
+  sL[10] = sR[10] = sL[11] = sR[11] = 0; ); last_ps = _ps;   // y el contador del lo-fi (submuestreo)
 
 @sample
 a_inL = spl0; a_inR = spl1;
@@ -383,6 +339,13 @@ function button(id, x, y, w, h, str, on)
   fnt(1); text_c(str, x, y, w, h);
   hit_add(x, y, w, h, id);
 );
+function fit_str(dst, src, w) local(n, tw, th)
+(
+  fnt(1); strcpy(dst, src); gfx_measurestr(dst, tw, th);
+  n = strlen(src);
+  while (tw > w && n > 4) ( n -= 1; strcpy_substr(dst, src, 0, n); strcat(dst, ".."); gfx_measurestr(dst, tw, th); );
+  dst;
+);
 function dropdown(id, x, y, w, h, label, str)
 (
   hov = hover_id == id;
@@ -490,8 +453,10 @@ function hint_for(id)
   id == 20 ? strcpy(#hint, "A tempo: el tiempo sigue el BPM del proyecto (1/8, 1/4, puntillos, tresillos). Apagado = en ms.") :
   id == 21 ? strcpy(#hint, "Tap: haz clic al ritmo (3-4 veces) y el delay toma ese tiempo.") :
   id == 22 ? strcpy(#hint, "Freeze: congela lo que esta sonando en el delay y lo repite para siempre. Lo que entra no se graba.") :
-  id == 23 ? strcpy(#hint, "Uso: Inserto (seca + eco) o Envio (100% eco, para una pista de retorno con envios).") :
-  id == 30 ? strcpy(#hint, "Presets: puntos de partida para voz, slapback, dub/dancehall, cinta, lo-fi y ambient. Para guardar los tuyos usa el + de REAPER.") :
+  id == 23 ? strcpy(#hint, "Uso: Inserto = fundido seca/eco. Envio = solo eco (retorno). Paralelo = la seca queda entera y la perilla solo sube el eco (como un envio, sin buses).") :
+  id == 35 ? strcpy(#hint, "Preset anterior.") :
+  id == 36 ? strcpy(#hint, "Preset siguiente.") :
+  id == 30 ? strcpy(#hint, "Presets por categoria (voz, instrumentos, bateria, caracter y efectos). Para guardar los tuyos usa el + de REAPER.") :
   id == 31 ? strcpy(#hint, "Ruteo: Estereo (cada lado su eco), Ping-pong (los ecos saltan izquierda-derecha), Mono (al centro).") :
   (id >= 40 && id <= 44) ? (
     strcpy(#hint, style_name(id - 40)); strcat(#hint, ": "); strcat(#hint, style_desc(id - 40, 0)); strcat(#hint, " "); strcat(#hint, style_desc(id - 40, 1));
@@ -501,13 +466,21 @@ function hint_for(id)
   id == 102 ? strcpy(#hint, "Medidores: entrada, eco y salida, con el maximo arriba. Clic = reiniciar maximos.") :
   strcpy(#hint, "Nube Delay: elige un preset, ajusta Tiempo, Feedback y Mezcla. Pasa el mouse sobre cualquier cosa para ver que hace.");
 );
-function menu_presets() local(r, i)
+function menu_presets() local(r)
 (
-  #m = "#PRESETS DE NUBE DELAY";
-  i = 1; loop(NPRESETS, strcat(#m, "|"); strcat(#m, preset_name(i)); i += 1; );
-  gfx_x = mouse_x; gfx_y = mouse_y;
+  #m = "#PRESETS DE NUBE DELAY|>Voz|Voz - negra con ducking (cinta)|Voz rap - 1/8 con puntillo ping-pong|Voz trap - 1/4 ping-pong con ducking|Voz drill - 1/8 tresillo|Voz - retorno negra (envio)|Eco de final de frase (1/2 envio)|Throw de voz lejano (1/4. envio)|Slapback (rap 90s)|<Doblador corto (chorus de voz)|>Instrumentos|Guitarra / pluck - 1/8. ancho|<Rhodes / keys - cinta suave|>Bateria|Snare - eco 1/16 (trap)|<Hi-hat - 1/32 brillo|>Caracter y efectos|Dub / dancehall (feedback alto)|Cinta vieja|Analogico oscuro (BBD)|Lo-fi / telefono|Radio en la pared (lo-fi 1/4)|Doble ancho (Haas)|Ambient difuso (pads)|Pad - nube difusa (envio)|<Textura casi infinita (envio)|Por defecto";
+  gfx_x = dd_x; gfx_y = dd_y;
   r = gfx_showmenu(#m);
   r >= 2 ? load_preset(r - 1);
+);
+function menu_uso() local(r)
+(
+  #m = ""; strcat(#m, slider19 == 0 ? "!Inserto (seca + eco)" : "Inserto (seca + eco)");
+  strcat(#m, slider19 == 1 ? "|!Envio (100% eco, para un retorno)" : "|Envio (100% eco, para un retorno)");
+  strcat(#m, slider19 == 2 ? "|!Paralelo (seca intacta + eco, sin buses)" : "|Paralelo (seca intacta + eco, sin buses)");
+  gfx_x = mouse_x; gfx_y = mouse_y;
+  r = gfx_showmenu(#m);
+  r > 0 ? ( sset(19, r - 1); upd = 1; );
 );
 function menu_rout() local(r)
 (
@@ -567,7 +540,9 @@ lb && !last_lb ? (
       tap_t = _now;
     )
     : hover_id == 22 ? ( sset(18, !slider18); upd = 1; )
-    : hover_id == 23 ? ( sset(19, !slider19); upd = 1; )
+    : hover_id == 23 ? menu_uso()
+    : hover_id == 35 ? load_preset(CUR_PRESET <= 1 ? NPRESETS : CUR_PRESET - 1)
+    : hover_id == 36 ? load_preset(CUR_PRESET >= NPRESETS ? 1 : CUR_PRESET + 1)
     : hover_id == 30 ? menu_presets()
     : hover_id == 31 ? menu_rout()
     : (hover_id >= 40 && hover_id <= 44) ? ( sset(7, hover_id - 40); upd = 1; );
@@ -604,9 +579,16 @@ fnt(3); gfx_set(0.62, 0.80, 1.0, 1); text_l("NUBE", 14 * SC, 0, TOPH);
 gfx_measurestr("NUBE ", _tw, _th);
 gfx_set(0.93, 0.94, 0.97, 1); text_l("DELAY", 14 * SC + _tw, 0, TOPH);
 _x = 130 * SC; _y = 9 * SC; _h = 26 * SC;
-dropdown(30, _x, _y, 116 * SC, _h, "", "Presets"); _x += 124 * SC;
-dropdown(31, _x, _y, 170 * SC, _h, "Ruteo", rout_name(slider6)); _x += 178 * SC;
-button(23, _x, _y, 150 * SC, _h, slider19 ? "Envio (100% eco)" : "Inserto", slider19); _x += 158 * SC;
+_cmp = WW < 990 * SC;
+// presets: el nombre del ultimo cargado (recortado si no entra) y anterior / siguiente
+_w = (_cmp ? 150 : 214) * SC;
+CUR_PRESET > 0 ? fit_str(#pn, preset_name(CUR_PRESET), _w - 34 * SC) : strcpy(#pn, "Presets");
+dd_x = _x; dd_y = _y + _h;
+dropdown(30, _x, _y, _w, _h, "", #pn); _x += _w + 4 * SC;
+button(35, _x, _y, 24 * SC, _h, "<", 0); _x += 28 * SC;
+button(36, _x, _y, 24 * SC, _h, ">", 0); _x += 34 * SC;
+dropdown(31, _x, _y, (_cmp ? 100 : 150) * SC, _h, _cmp ? "" : "Ruteo", rout_name(slider6)); _x += (_cmp ? 106 : 158) * SC;
+dropdown(23, _x, _y, (_cmp ? 82 : 130) * SC, _h, _cmp ? "" : "Uso", slider19 == 1 ? "Envio" : slider19 == 2 ? "Paralelo" : "Inserto"); _x += (_cmp ? 88 : 138) * SC;
 _x + 200 * SC < WW ? (
   fnt(2); gfx_set(0.55, 0.58, 0.65, 1); text_r(slider2 ? "A TEMPO" : "TIEMPO", WW - 260 * SC, _y, 90 * SC, _h);
   fnt(6); acc(1);
@@ -636,7 +618,7 @@ _t = 0; while (_t <= _tw_ms) (
 gfx_set(1, 1, 1, 0.08); gfx_line(hx + 8 * SC, _mid, hx + hgw - 8 * SC, _mid);
 fnt(4); gfx_set(0.50, 0.53, 0.60, 1); text_l("L", hx + 6 * SC, hy + 22 * SC, 14 * SC); text_l("R", hx + 6 * SC, hy + hh - 34 * SC, 14 * SC);
 // seca
-_dgv = slider19 ? 0 : cos(slider5 / 100 * $pi * 0.5); _wgv = slider19 ? 1 : sin(slider5 / 100 * $pi * 0.5);
+_dgv = slider19 == 1 ? 0 : slider19 == 2 ? 1 : cos(slider5 / 100 * $pi * 0.5); _wgv = slider19 == 1 ? 1 : sin(slider5 / 100 * $pi * 0.5);
 _dgv > 0.001 ? (
   _h0 = lv2h(20 * log10(_dgv)); gfx_set(0.85, 0.87, 0.92, 0.9);
   gfx_rect(t2x(0) - 2 * SC, _mid - _h0, 4 * SC, _h0, 1); gfx_rect(t2x(0) - 2 * SC, _mid, 4 * SC, _h0, 1);
@@ -741,7 +723,7 @@ _ky = py + 92 * SC; _kr = 24 * SC; _kx = 56 * SC; _ks = 86 * SC;
 slider2 ? strcpy(#s, note_name(slider2)) : fmt_ms(#s, slider1); knob(1, _kx, _ky, _kr, slider2 ? "Tiempo (tempo)" : "Tiempo", #s, ctl_get(1), 0, 1); _kx += _ks;
 sprintf(#s, "%+.1f %%", slider3); knob(2, _kx, _ky, _kr, "Desfase R", abs(slider3) < 0.05 ? "0 %" : #s, ctl_get(2), 1, 1); _kx += _ks;
 slider18 ? strcpy(#s, "Infinito") : sprintf(#s, "%d %%", floor(slider4 + 0.5)); knob(3, _kx, _ky, _kr, "Feedback", #s, ctl_get(3), 0, !slider18); _kx += _ks;
-slider19 ? strcpy(#s, "100 % (envio)") : sprintf(#s, "%d %%", floor(slider5 + 0.5)); knob(4, _kx, _ky, _kr, "Mezcla", #s, slider19 ? 1 : ctl_get(4), 0, !slider19); _kx += _ks;
+slider19 == 1 ? strcpy(#s, "100 % (envio)") : sprintf(#s, "%d %%", floor(slider5 + 0.5)); knob(4, _kx, _ky, _kr, slider19 == 2 ? "Eco" : "Mezcla", #s, slider19 == 1 ? 1 : ctl_get(4), 0, slider19 != 1); _kx += _ks;
 fmt_f(#s, slider8); knob(5, _kx, _ky, _kr, "Corte grave", slider8 > 20.5 ? #s : "Apagado", ctl_get(5), 0, 1); _kx += _ks;
 fmt_f(#s, slider9); knob(6, _kx, _ky, _kr, "Corte agudo", slider9 < 19990 ? #s : "Apagado", ctl_get(6), 0, 1); _kx += _ks;
 sprintf(#s, "%+.1f dB", slider20); knob(7, _kx, _ky, _kr, "Salida", abs(slider20) < 0.05 ? "0.0 dB" : #s, ctl_get(7), 1, 1); _kx += _ks;

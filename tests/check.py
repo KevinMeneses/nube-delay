@@ -98,8 +98,16 @@ for st in range(5):
     p, l = echo(x, 250, 0.006); _, l5 = echo(x, 1250, 0.012)
     inrange(f"estilo {st}: eco 1 cerca de 250 ms (ms)", (p - 12000) / 48, -0.5 if st == 0 else -6, 0.5 if st == 0 else 6)
     inrange(f"estilo {st}: se apaga (eco 5 < eco 1)", l5 - l, -300 if st == 3 else -80, -10)
+# 1.2: Paralelo y modulación determinista
+pa, m0, m5 = load("paralelo50")[:, 0], load("mix0")[:, 0], load("mix50")[:, 0]
+i0 = int(np.argmax(np.abs(m0)))   # el impulso seco
+scalar("paralelo 50: la seca queda entera (dB vs mezcla 0)", db(pa[i0] / m0[i0]), 0, 0.01)
+scalar("paralelo 50: el eco igual que en inserto 50 (dB)", echo(pa, 250)[1] - echo(m5, 250)[1], 0, 0.05)
+scalar("cinta con modulación: dos renders idénticos (dB de diferencia)", db(np.abs(load("det_a") - load("det_b")).max()), -300, 160)
+scalar("lo-fi: dos renders idénticos (dB de diferencia)", db(np.abs(load("lofi_a") - load("lofi_b")).max()), -300, 160)
 v = load("voz_seca")
-for p in range(1, 24):
+N = int(open(D / "npresets.txt").read()) if (D / "npresets.txt").exists() else 23
+for p in range(1, N + 1):
     x = load(f"preset{p}"); dif = x - v
     inrange(f"preset {p}: hay eco (dB bajo la voz)", db(np.sqrt(np.mean(dif ** 2)) / np.sqrt(np.mean(v ** 2))), -40, 6)
 print("\nFALLAS:", fails)
