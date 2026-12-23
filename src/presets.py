@@ -49,10 +49,30 @@ LIB = [
     ('Instrumentos', [
         P('Guitarra / pluck - 1/8. ancho', ruteo=PINGPONG, nota=N1_8D, fb=40, lc=200, hc=7000, width=150),
         P('Rhodes / keys - cinta suave', estilo=CINTA, fb=30, mix=18, lc=150, hc=5000, sat=15, mod=25, modhz=0.5),
+        # 1.2
+        P('Pluck / kalimba - 1/8 ping-pong que sube (+12)', ruteo=PINGPONG, nota=N1_8, fb=40, mix=26, lc=300, hc=9000,
+          tono=OCT_UP, tonocant=50, uso=PARALELO),
+        P('Keys - L 1/4. y R 1/4 (ancho ritmico)', estilo=CINTA, nota=N1_4D, notar=N1_4, fb=35, mix=19, lc=200,
+          hc=6000, mod=15, modhz=0.5, width=150, uso=PARALELO),
+        P('Guitarra - 1/8. solo lados', nota=N1_8D, desfase=6, fb=35, mix=20, lc=250, hc=7000, center=0, width=150,
+          uso=PARALELO),
+        P('Guitarra - reverso de ambiente (envio)', rev=1, nota=N1_4D, fb=45, mix=100, lc=300, hc=6000, dif=40,
+          width=160, uso=ENVIO),
+        P('Kalimba / campana - quintas que suben (envio)', estilo=DIFUSO, ruteo=PINGPONG, nota=N1_4, fb=55, mix=100,
+          lc=400, hc=9000, dif=40, width=160, tono=QUINTA_UP, tonocant=50, uso=ENVIO),
     ]),
     ('Bateria', [
         P('Snare - eco 1/16 (trap)', nota=N1_16, fb=20, mix=15, lc=400),
         P('Hi-hat - 1/32 brillo', ruteo=PINGPONG, nota=N1_32, fb=40, mix=12, lc=1000, hc=12000),
+        # 1.2
+        P('Snare - 1/8T ping-pong (relleno)', ruteo=PINGPONG, nota=N1_8T, fb=30, mix=20, lc=500, hc=7000, uso=PARALELO),
+        P('Snare - reverso de 1/4 (envio)', rev=1, nota=N1_4, fb=15, mix=100, lc=400, hc=7000, width=150, uso=ENVIO),
+        P('Snare dub que baja (cinta envio)', estilo=CINTA, ruteo=PINGPONG, nota=N1_8D, fb=60, mix=100, lc=400,
+          hc=3000, sat=30, mod=20, tono=QUINTA_DN, tonocant=40, uso=ENVIO),
+        P('Clap - slap ancho solo lados', nota=0, ms=30, desfase=35, fb=10, mix=26, lc=300, hc=10000, center=0,
+          width=170, uso=PARALELO),
+        P('Hi-hats - L 1/16 y R 1/8T (rebote)', nota=N1_16, notar=N1_8T, fb=25, mix=16, lc=2000, hc=14000,
+          width=150, uso=PARALELO),
     ]),
     ('Caracter y efectos', [
         P('Dub / dancehall (feedback alto)', estilo=CINTA, ruteo=PINGPONG, nota=N1_8D, fb=70, mix=30, lc=300, hc=2500, sat=40, mod=20),
