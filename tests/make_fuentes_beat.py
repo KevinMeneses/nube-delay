@@ -87,3 +87,27 @@ for j, st in enumerate(MEL):
 inst("f_kalimba", kal[:int(len(MEL) * E * SR) + SR])
 print("ok instrumentos")
 
+
+# ---- ambientes (tanda 4): pad, golpes sueltos y coros, con 6 s de silencio para las colas largas
+def amb(name, x):
+    x = np.concatenate([x, np.zeros((6 * SR, 2))]); x *= 10 ** (-6 / 20) / np.abs(x).max()
+    sf.write(OUT / f"{name}.wav", x.astype(np.float32), SR, subtype="FLOAT")
+
+def chords(s0, chs, dur, att=0.0):
+    y = np.zeros((int(len(chs) * dur * SR), 2))
+    for c, ch in enumerate(chs):
+        for st in ch:
+            n = pitch(s0, st)
+            n = np.resize(n, (int(dur * SR), 2)) if len(n) < dur * SR else n[:int(dur * SR)].copy()
+            f = int(0.15 * SR); n[-f:] *= np.linspace(1, 0, f)[:, None]
+            if att: a = int(att * SR); n[:a] *= np.linspace(0, 1, a)[:, None]
+            i = int(c * dur * SR); y[i:i + len(n)] += 0.5 * n
+    return y
+
+PADCH = [[0, 4, 7], [-3, 0, 4], [-7, -3, 0], [-5, -1, 2]]       # C Am F G (sobre C3)
+amb("f_pad", chords(smp("Pad - Nube C3"), PADCH, 2.0, 0.2))
+g = np.zeros((int(5 * SR), 2)); st = chords(rh, [[-3, 0, 4, 7]], 0.6); g[:len(st)] += st; g[int(2.5 * SR):int(2.5 * SR) + len(st)] += chords(rh, [[-7, -3, 0, 4]], 0.6)
+amb("f_golpes", g)
+amb("f_aah", chords(smp("Vocal - Aah C4"), [[-12, -5, 0], [-15, -8, -3], [-19, -12, -7], [-17, -10, -5]], 2.0, 0.1))
+print("ok ambientes")
+
