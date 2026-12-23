@@ -1,8 +1,10 @@
 -- Carga Nube Delay en una pestaña nueva, renderiza cada caso y cierra la pestaña.
--- Uso: REAPER -nonewinst tests/render_cases.lua   (escribe tests/out/*.wav y tests/out/log.txt)
+-- Uso: tests/run.sh (REAPER propio con -newinst; escribe tests/out/*.wav y tests/out/log.txt). FX: tests/out/fx.txt
 local ROOT = debug.getinfo(1, "S").source:match("^@(.*)/[^/]*$")
 local OUT = ROOT .. "/out"
-local FX = "JS:Nube Delay/nube_delay.jsfx"
+local function rd(f, d) local h = io.open(OUT .. "/" .. f); if not h then return d end local v = h:read("l"); h:close(); return v or d end
+local FX = rd("fx.txt", "JS:Nube Delay/nube_delay.jsfx")
+local NPRESETS = tonumber(rd("npresets.txt", "23"))
 local PRESET = 21
 os.execute('mkdir -p "' .. OUT .. '"')
 local logf = io.open(OUT .. "/log.txt", "w")
@@ -42,10 +44,22 @@ local CASES = {
   {"dif100",    "impulse.wav",  with(B, {[4] = 0, [13] = 100})},
   {"freeze",    "impulse.wav",  with(B, {[18] = 1})},
   {"salida",    "impulse.wav",  with(B, {[20] = -6})},
+  -- 1.2: Paralelo (seca intacta) y fase de la modulación al dar play (dos renders iguales)
+  {"paralelo50", "impulse.wav", with(B, {[19] = 2, [5] = 50})},
+  {"det_a",     "s1k_m6.wav",   with(B, {[7] = 1, [11] = 60, [12] = 0.7})},
+  {"det_b",     "s1k_m6.wav",   with(B, {[7] = 1, [11] = 60, [12] = 0.7})},
+  {"lofi_a",    "s1k_m6.wav",   with(B, {[7] = 3})},
+  {"lofi_b",    "s1k_m6.wav",   with(B, {[7] = 3})},
+  -- 1.2: reverso, tono en el lazo, centro y tiempo R a tempo
+  {"golpe",     "golpe.wav",    with(B, {[4] = 0})},
+  {"reverso",   "golpe.wav",    with(B, {[4] = 0, [22] = 1})},
+  {"tono12",    "burst1k.wav",  with(B, {[1] = 300, [4] = 50, [23] = 1, [24] = 100})},
+  {"centro0",   "impulseL.wav", with(B, {[6] = 1, [25] = 0})},
+  {"notar",     "impulse.wav",  with(B, {[2] = 9, [26] = 8})},
 }
 for st = 0, 4 do CASES[#CASES + 1] = {"style" .. st, "impulse.wav", with(B, {[7] = st})} end
-for p = 1, 23 do CASES[#CASES + 1] = {"preset" .. p, "voz.wav", {[PRESET] = p}} end
-CASES[#CASES + 1] = {"voz_seca", "voz.wav", {[PRESET] = 23, [5] = 0}}
+for p = 1, NPRESETS do CASES[#CASES + 1] = {"preset" .. p, "voz.wav", {[PRESET] = p}} end
+CASES[#CASES + 1] = {"voz_seca", "voz.wav", {[PRESET] = NPRESETS, [5] = 0}}
 
 reaper.Main_OnCommand(40859, 0) -- nueva pestaña
 reaper.GetSetProjectInfo(0, "PROJECT_SRATE", 48000, true)

@@ -98,8 +98,35 @@ for st in range(5):
     p, l = echo(x, 250, 0.006); _, l5 = echo(x, 1250, 0.012)
     inrange(f"estilo {st}: eco 1 cerca de 250 ms (ms)", (p - 12000) / 48, -0.5 if st == 0 else -6, 0.5 if st == 0 else 6)
     inrange(f"estilo {st}: se apaga (eco 5 < eco 1)", l5 - l, -300 if st == 3 else -80, -10)
+# 1.2: Paralelo y modulación determinista
+pa, m0, m5 = load("paralelo50")[:, 0], load("mix0")[:, 0], load("mix50")[:, 0]
+i0 = int(np.argmax(np.abs(m0)))   # el impulso seco
+scalar("paralelo 50: la seca queda entera (dB vs mezcla 0)", db(pa[i0] / m0[i0]), 0, 0.01)
+scalar("paralelo 50: el eco igual que en inserto 50 (dB)", echo(pa, 250)[1] - echo(m5, 250)[1], 0, 0.05)
+scalar("cinta con modulación: dos renders idénticos (dB de diferencia)", db(np.abs(load("det_a") - load("det_b")).max()), -300, 160)
+scalar("lo-fi: dos renders idénticos (dB de diferencia)", db(np.abs(load("lofi_a") - load("lofi_b")).max()), -300, 160)
+# reverso: el eco del golpe (ataque seco, cola que decae) tiene que crecer despacio y cortarse (envolvente al revés).
+# Medida: tiempo de subida del eco principal, desde 30 dB bajo su máximo hasta el máximo
+def subida(x):
+    e = np.convolve(np.abs(x[:, 0]), np.ones(240) / 240, "same"); i = int(e.argmax()); u = e[i] * 10 ** (-30 / 20)
+    k = i
+    while k > 0 and e[k] > u: k -= 1
+    return (i - k) / SR * 1000
+inrange("sin reverso: el eco sube de golpe (ms)", subida(load("golpe")), 0, 15)
+inrange("reverso: el eco crece despacio (ms)", subida(load("reverso")), 60, 300)
+def tono(x, t0, t1):
+    seg = x[int(t0 * SR):int(t1 * SR), 0] * np.hanning(int((t1 - t0) * SR)); X = np.abs(np.fft.rfft(seg, 1 << 16))
+    return np.argmax(X) * SR / (1 << 16)
+x = load("tono12")
+inrange("tono +12: el primer eco sale igual (Hz)", tono(x, 0.42, 0.48), 980, 1020)
+inrange("tono +12: el segundo eco una octava arriba (Hz)", tono(x, 0.72, 0.78), 1960, 2040)
+x = load("centro0"); inrange("centro 0 %: en mono los ecos desaparecen (dB vs L)", db(np.sqrt(np.mean(x.sum(1) ** 2)) / np.sqrt(np.mean(x[:, 0] ** 2))), -400, -60)
+x = load("notar")
+scalar("R a tempo: L a 1/4 = 500 ms", echo(x[:, 0], 500)[0], 24000, 0)
+scalar("R a tempo: R a 1/8. = 375 ms", echo(x[:, 1], 375)[0], 18000, 0)
 v = load("voz_seca")
-for p in range(1, 24):
+N = int(open(D / "npresets.txt").read()) if (D / "npresets.txt").exists() else 23
+for p in range(1, N + 1):
     x = load(f"preset{p}"); dif = x - v
     inrange(f"preset {p}: hay eco (dB bajo la voz)", db(np.sqrt(np.mean(dif ** 2)) / np.sqrt(np.mean(v ** 2))), -40, 6)
 print("\nFALLAS:", fails)
