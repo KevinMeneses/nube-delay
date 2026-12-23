@@ -1,7 +1,7 @@
 """Ayudante para probar la interfaz con cliclick (ventana del FX en su tamaño por defecto, 1000 x 640 de área gráfica; copiado de Nube Verb).
 Lo usa tests/ui_test.py, lanzado por tests/ui_run.sh: el REAPER es propio (-newinst) y responde los parámetros por
 archivo (tests/ui_server.lua), así que nunca se habla con el REAPER del usuario."""
-import subprocess, time, pathlib, re, os
+import subprocess, time, pathlib, re, os, math
 _x, _y = (int(v) for v in os.environ.get("NUBE_WINPOS", "26,66").split(","))
 WX, WY = _x, _y + 53            # esquina del área gráfica del FX (puntos), bajo la cabecera de REAPER
 PID = os.environ.get("NUBE_PID", "")
@@ -10,6 +10,15 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "tests/out"
 def pt(x, y): return f"{round(WX + x)},{round(WY + y)}"
 def cc(*args): subprocess.run(["cliclick", "-w", "60", *args], check=True); time.sleep(0.4)
+def click(x, y):
+    """clic con el botón apretado 80 ms: la interfaz lee el mouse una vez por cuadro (~30 por s) y un clic más corto
+    puede caer entre dos cuadros y perderse"""
+    if not is_front(): front(); cc(f"c:{pt(500, 5)}")      # alguien movió el foco: volver y activar la ventana
+    p = pt(x, y); cc(f"m:{p}", f"dd:{p}", "w:80", f"du:{p}")
+def is_front():
+    r = subprocess.run(["osascript", "-e", 'tell application "System Events" to get unix id of first process whose frontmost is true'],
+                       capture_output=True, text=True)
+    return r.stdout.strip() == PID
 def wheel(n): subprocess.run(["swift", str(ROOT / "tests/scroll.swift"), str(n)], check=True); time.sleep(0.4)
 def front():
     subprocess.run(["osascript", "-e", f'tell application "System Events" to set frontmost of (first process whose unix id is {PID}) to true'])

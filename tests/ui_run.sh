@@ -5,6 +5,8 @@ cd "$(dirname "$0")/.."
 PY=${NUBE_PY:-python3}
 mkdir -p tests/out; echo "${NUBE_FX:-JS:Nube Delay/nube_delay.jsfx}" > tests/out/fx.txt
 python3 -c "import sys; sys.path.insert(0, 'src'); from presets import LIB; n = [x for c, i in LIB for x, _ in i]; print(n.index('Voz rap - 1/8 con puntillo ping-pong') + 1)" > tests/out/ui_preset.txt
+# espera a que nadie use la Mac (30 s sin teclado ni mouse, hasta 30 min): si se usa durante la prueba, los clics se pierden
+for i in $(seq 1 360); do [ $(ioreg -c IOHIDSystem | awk '/HIDIdleTime/ {print int($NF/1000000000); exit}') -ge 30 ] && break; sleep 5; done
 until mkdir /tmp/nube-reaper.lock 2>/dev/null; do sleep 5; done
 rm -f tests/out/ui.txt tests/out/dump_req tests/out/dump.txt
 /Applications/REAPER.app/Contents/MacOS/REAPER -newinst -nosplash "$PWD/tests/ui_server.lua" > tests/out/reaper.txt 2>&1 & RP=$!
