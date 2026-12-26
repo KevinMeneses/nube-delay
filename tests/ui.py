@@ -9,10 +9,12 @@ WINID = os.environ.get("NUBE_WINID", "")
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "tests/out"
 def pt(x, y): return f"{round(WX + x)},{round(WY + y)}"
-def cc(*args): subprocess.run(["cliclick", "-w", "60", *args], check=True); time.sleep(0.4)
+def cc(*args):
+    """cliclick con una espera al final: si termina apenas manda el último evento, ese evento a veces se pierde (medido:
+    el "soltar" no llegaba en 15 de 50 clics, el botón quedaba apretado y el clic siguiente no contaba; con espera, 0 de 25)"""
+    subprocess.run(["cliclick", "-w", "60", *args, "w:150"], check=True); time.sleep(0.4)
 def click(x, y):
-    """clic con el botón apretado 80 ms: la interfaz lee el mouse una vez por cuadro (~30 por s) y un clic más corto
-    puede caer entre dos cuadros y perderse"""
+    """clic con el botón apretado 80 ms"""
     if not is_front(): front(); cc(f"c:{pt(500, 5)}")      # alguien movió el foco: volver y activar la ventana
     p = pt(x, y); cc(f"m:{p}", f"dd:{p}", "w:80", f"du:{p}")
 def is_front():

@@ -29,8 +29,10 @@ x = f2x(num(param(8))); drag(x, PT_Y, x + 40, PT_Y)
 check("arrastrar el punto grave a la derecha", num(param(8)), lambda v: v > 450)
 x, y = DUCK(0); d0 = num(param(15)); drag(x, y, x, y - 30)
 check("arrastrar Ducking sube", num(param(15)), lambda v: v > d0 + 1)
-for _ in range(4): subprocess.run(["cliclick", f"c:{pt(*TAP)}"]); time.sleep(0.5)
-time.sleep(0.3); check("Tap x4 cada ~0.5 s → ~500 ms", (param(2), num(param(1))), lambda v: v[0] == "Apagado" and 420 < v[1] < 640)
+taps = []
+for _ in range(4): subprocess.run(["cliclick", f"c:{pt(*TAP)}", "w:150"]); taps.append(time.time()); time.sleep(0.3)
+iv = (taps[-1] - taps[0]) / 3 * 1000                       # intervalo real entre los clics
+time.sleep(0.3); check(f"Tap x4 = intervalo real ({iv:.0f} ms ± 5 %)", (param(2), num(param(1))), lambda v: v[0] == "Apagado" and abs(v[1] / iv - 1) < 0.05)
 click(*FREEZE); check("Freeze encendido", param(18), "Encendido")
 click(*FREEZE); check("Freeze apagado", param(18), "Apagado")
 menu(USE, 3); check("menú Uso → Paralelo", param(19), lambda v: v.startswith("Paralelo"))
